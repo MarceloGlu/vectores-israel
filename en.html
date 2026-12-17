@@ -4,775 +4,951 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Political Vector Simulator: Netanyahu vs. Eisenkot</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --netanyahu: #f59e0b;
-      --netanyahu-dark: #d97706;
-      --netanyahu-bg: #fffbeb;
-      --eisenkot: #0d9488;
-      --eisenkot-dark: #0f766e;
-      --eisenkot-bg: #f0fdfa;
-      --shift: #6366f1;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 20px;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
+    /* Custom slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
     }
-    header {
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    header h1 {
-      font-size: 1.45rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    header p {
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-    .stat-card {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 14px 16px;
-      border: 1.5px solid var(--border);
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-    }
-    .stat-card.netanyahu { border-color: #fde68a; }
-    .stat-card.eisenkot { border-color: #99f6e4; }
-    .stat-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      font-weight: 700;
-      font-size: 1rem;
-    }
-    .dot {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      margin-right: 8px;
-    }
-    .badge {
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 2px 10px;
-      border-radius: 999px;
-    }
-    .netanyahu .badge { background: var(--netanyahu-bg); color: var(--netanyahu-dark); }
-    .eisenkot .badge { background: var(--eisenkot-bg); color: var(--eisenkot-dark); }
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .metric {
-      background: #f1f5f9;
-      border-radius: 8px;
-      padding: 8px 6px;
-      text-align: center;
-    }
-    .metric-label {
-      font-size: 0.68rem;
-      font-weight: 600;
-      color: var(--muted);
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-    }
-    .metric-value {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-    .netanyahu .metric-value.highlight { color: var(--netanyahu-dark); }
-    .eisenkot .metric-value.highlight { color: var(--eisenkot-dark); }
-
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1fr 330px;
-      gap: 16px;
-      align-items: start;
-    }
-    @media (max-width: 960px) {
-      .main-grid { grid-template-columns: 1fr; }
-    }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .segmented {
-      display: inline-flex;
-      background: #f1f5f9;
-      padding: 3px;
-      border-radius: 10px;
-      gap: 2px;
-    }
-    .segmented button {
-      border: none;
-      background: transparent;
-      padding: 6px 12px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--muted);
-      border-radius: 7px;
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
     }
-    .segmented button.active {
-      background: #ffffff;
-      color: var(--text);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    input[type="range"].slider-amber::-webkit-slider-thumb {
+      background: #d97706;
     }
-    .toggles {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: var(--text);
+    input[type="range"].slider-teal::-webkit-slider-thumb {
+      background: #0d9488;
     }
-    .toggles label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .chart-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      min-height: 430px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #ffffff;
-      overflow: hidden;
-    }
-    svg#chart {
-      width: 100%;
-      height: 100%;
-      display: block;
+    /* Prevent text selection while dragging on the canvas */
+    #vectorCanvas {
       touch-action: none;
       user-select: none;
+      -webkit-user-select: none;
     }
-    .actor-node { cursor: grab; }
-    .actor-node:active { cursor: grabbing; }
-    .actor-label {
-      font-size: 11px;
-      font-weight: 600;
-      fill: #0f172a;
-      pointer-events: none;
+    /* Subtle scrollbar for the ministers list */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
     }
-    .quad-label {
-      font-size: 10px;
-      font-weight: 700;
-      fill: #64748b;
-      letter-spacing: 0.04em;
-      pointer-events: none;
-    }
-    .axis-title {
-      font-size: 11px;
-      font-weight: 600;
-      fill: #334155;
-      pointer-events: none;
-    }
-    .sidebar-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .sidebar-tabs button {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      padding: 8px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      color: var(--muted);
-    }
-    .sidebar-tabs button.active.eisenkot {
-      background: var(--eisenkot-bg);
-      color: var(--eisenkot-dark);
-      border-color: #5eead4;
-    }
-    .sidebar-tabs button.active.netanyahu {
-      background: var(--netanyahu-bg);
-      color: var(--netanyahu-dark);
-      border-color: #fcd34d;
-    }
-    .actor-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 410px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-    .actor-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 10px;
-      background: #ffffff;
-    }
-    .actor-item.inactive { opacity: 0.55; background: #f8fafc; }
-    .actor-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-    .actor-top label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .coords-pill {
-      font-size: 0.72rem;
-      color: var(--muted);
-      background: #f1f5f9;
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-    .weight-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-    .weight-row input[type="range"] {
-      flex: 1;
-      accent-color: var(--text);
-    }
-    .actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .btn {
-      flex: 1;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--text);
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn:hover { background: #e2e8f0; }
-    .btn.primary {
-      background: #0f172a;
-      color: #ffffff;
-      border-color: #0f172a;
-    }
-    .btn.primary:hover { background: #1e293b; }
-    .note {
-      margin-top: 12px;
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-    .add-form {
-      margin-top: 10px;
-      padding: 10px;
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      display: none;
-      flex-direction: column;
-      gap: 6px;
+    .custom-scroll::-webkit-scrollbar-track {
       background: #f8fafc;
     }
-    .add-form.open { display: flex; }
-    .add-form input, .add-form select {
-      padding: 6px 8px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.8rem;
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
     }
-    .add-form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+
+  <!-- Main container -->
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- Header -->
+    <header class="mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-200 pb-5">
       <div>
-        <h1>Political Vector Simulator: Netanyahu vs. Eisenkot</h1>
-        <p>Drag any minister on the plane, adjust portfolio weights, or toggle coalition partners to see how the resultant vector shifts in real time.</p>
-      </div>
-    </header>
-
-    <div class="summary-grid">
-      <div class="stat-card netanyahu">
-        <div class="stat-header">
-          <span><span class="dot" style="background: var(--netanyahu);"></span>Netanyahu Vector</span>
-          <span class="badge" id="netanyahu-count">7 active</span>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-900 text-white">
+            Interactive Model
+          </span>
+          <span class="text-xs font-medium text-slate-500">
+            Editable illustrative values
+          </span>
         </div>
-        <div class="metrics">
-          <div class="metric">
-            <div class="metric-label">Coords (X, Y)</div>
-            <div class="metric-value" id="netanyahu-coords">(0.0, 0.0)</div>
-          </div>
-          <div class="metric">
-            <div class="metric-label">Magnitude</div>
-            <div class="metric-value highlight" id="netanyahu-mag">0.00</div>
-          </div>
-          <div class="metric">
-            <div class="metric-label">Angle</div>
-            <div class="metric-value" id="netanyahu-angle">0°</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="stat-card eisenkot">
-        <div class="stat-header">
-          <span><span class="dot" style="background: var(--eisenkot);"></span>Eisenkot Vector</span>
-          <span class="badge" id="eisenkot-count">6 active</span>
-        </div>
-        <div class="metrics">
-          <div class="metric">
-            <div class="metric-label">Coords (X, Y)</div>
-            <div class="metric-value" id="eisenkot-coords">(0.0, 0.0)</div>
-          </div>
-          <div class="metric">
-            <div class="metric-label">Magnitude</div>
-            <div class="metric-value highlight" id="eisenkot-mag">0.00</div>
-          </div>
-          <div class="metric">
-            <div class="metric-label">Angle</div>
-            <div class="metric-value" id="eisenkot-angle">0°</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="main-grid">
-      <div class="panel">
-        <div class="toolbar">
-          <div class="segmented" id="view-tabs">
-            <button data-view="both" class="active">Both Governments</button>
-            <button data-view="netanyahu">Netanyahu Only</button>
-            <button data-view="eisenkot">Eisenkot Only</button>
-          </div>
-          <div class="toggles">
-            <label><input type="checkbox" id="toggle-individual" checked /> Individual vectors</label>
-            <label><input type="checkbox" id="toggle-resultant" checked /> Resultant vectors</label>
-            <label><input type="checkbox" id="toggle-shift" checked /> Shift arrow</label>
-          </div>
-        </div>
-        <div class="chart-wrap">
-          <svg id="chart" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet"></svg>
-        </div>
-        <p class="note">
-          <strong>Illustrative model:</strong> Default coordinates and weights are heuristic starting points based on public positions and typical portfolio influence. Adjust them freely to test your own hypotheses.
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          Political Vectors in Israel: Netanyahu vs. Eisenkot
+        </h1>
+        <p class="text-sm text-slate-600 mt-1 max-w-3xl">
+          Compare the weighted center of gravity of the outgoing <strong>Benjamin Netanyahu</strong> government against the new <strong>Gadi Eisenkot</strong> cabinet (sworn in on December 10, 2026). Drag any point on the chart or adjust the weights to explore scenarios.
         </p>
       </div>
 
-      <div class="panel">
-        <div class="sidebar-tabs">
-          <button id="tab-eisenkot" class="active eisenkot">Eisenkot Cabinet</button>
-          <button id="tab-netanyahu" class="netanyahu">Netanyahu Cabinet</button>
-        </div>
-        <div class="actor-list" id="actor-list"></div>
+      <!-- Global buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnOpenAddModal" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition shadow-sm cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          Add actor
+        </button>
+        <button id="btnReset" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-100 transition shadow-sm cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          Reset values
+        </button>
+      </div>
+    </header>
 
-        <div class="add-form" id="add-form">
-          <input type="text" id="new-name" placeholder="Minister or party name" />
-          <div class="add-form-row">
-            <input type="number" id="new-x" placeholder="X (-10..10)" min="-10" max="10" step="0.5" value="0" />
-            <input type="number" id="new-y" placeholder="Y (-10..10)" min="-10" max="10" step="0.5" value="0" />
-            <input type="number" id="new-w" placeholder="Weight" min="0.2" max="3" step="0.1" value="1" />
+    <!-- Real-time metrics cards -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <!-- Card Netanyahu -->
+      <div class="bg-white rounded-2xl border border-amber-200/80 shadow-sm p-4 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-amber-500"></div>
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            Netanyahu Vector
+          </h2>
+          <span id="netCountBadge" class="text-xs font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">0 active</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center mt-3">
+          <div class="bg-slate-50 rounded-xl p-2">
+            <div class="text-[11px] uppercase tracking-wider text-slate-500 font-medium">Coords (X, Y)</div>
+            <div id="netCoords" class="text-sm font-bold text-slate-900 mt-0.5">(0.0, 0.0)</div>
           </div>
-          <button class="btn primary" id="confirm-add">Save Actor</button>
-        </div>
-
-        <div class="actions">
-          <button class="btn primary" id="btn-add">+ Add Actor</button>
-          <button class="btn" id="btn-reset">Reset</button>
+          <div class="bg-slate-50 rounded-xl p-2">
+            <div class="text-[11px] uppercase tracking-wider text-slate-500 font-medium">Magnitude</div>
+            <div id="netMag" class="text-sm font-bold text-amber-600 mt-0.5">0.00</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2">
+            <div class="text-[11px] uppercase tracking-wider text-slate-500 font-medium">Angle</div>
+            <div id="netAngle" class="text-sm font-bold text-slate-900 mt-0.5">0°</div>
+          </div>
         </div>
       </div>
+
+      <!-- Card Eisenkot -->
+      <div class="bg-white rounded-2xl border border-teal-200/80 shadow-sm p-4 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-teal-600"></div>
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+            Eisenkot Vector
+          </h2>
+          <span id="eisCountBadge" class="text-xs font-medium text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">0 active</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center mt-3">
+          <div class="bg-slate-50 rounded-xl p-2">
+            <div class="text-[11px] uppercase tracking-wider text-slate-500 font-medium">Coords (X, Y)</div>
+            <div id="eisCoords" class="text-sm font-bold text-slate-900 mt-0.5">(0.0, 0.0)</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2">
+            <div class="text-[11px] uppercase tracking-wider text-slate-500 font-medium">Magnitude</div>
+            <div id="eisMag" class="text-sm font-bold text-teal-600 mt-0.5">0.00</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2">
+            <div class="text-[11px] uppercase tracking-wider text-slate-500 font-medium">Angle</div>
+            <div id="eisAngle" class="text-sm font-bold text-slate-900 mt-0.5">0°</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card Shift -->
+      <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm p-4 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-indigo-600"></div>
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+            Displacement (Shift)
+          </h2>
+          <span id="shiftDistBadge" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">Dist: 0.00</span>
+        </div>
+        <div class="flex items-center gap-3 mt-2">
+          <div class="bg-indigo-50/70 rounded-xl px-3 py-1.5 shrink-0 text-center">
+            <div class="text-[10px] uppercase tracking-wider text-indigo-600 font-semibold">ΔX / ΔY</div>
+            <div id="shiftDelta" class="text-xs font-bold text-indigo-900 mt-0.5">0.0 / 0.0</div>
+          </div>
+          <p id="shiftSummary" class="text-xs text-slate-600 leading-snug">
+            Calculating direction of political shift...
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Layout: Chart + Side Panel -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Chart Column (8 cols on desktop) -->
+      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        
+        <!-- Chart visual controls bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+          <!-- View selector -->
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
+            <button data-view="both" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-white text-slate-900 shadow-sm">
+              Both governments
+            </button>
+            <button data-view="netanyahu" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">
+              Netanyahu only
+            </button>
+            <button data-view="eisenkot" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">
+              Eisenkot only
+            </button>
+          </div>
+
+          <!-- Layer toggles -->
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-700">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="toggleIndividualVectors" class="rounded border-slate-300 text-slate-900 focus:ring-slate-500" />
+              Individual vectors
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="toggleResultants" checked class="rounded border-slate-300 text-slate-900 focus:ring-slate-500" />
+              Resultant vectors
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="toggleShiftArrow" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              Shift arrow
+            </label>
+          </div>
+        </div>
+
+        <!-- Responsive Canvas Container -->
+        <div id="canvasWrapper" class="relative w-full aspect-square max-h-[640px] mx-auto bg-slate-50/50 rounded-xl border border-slate-200 overflow-hidden">
+          <canvas id="vectorCanvas" class="w-full h-full block"></canvas>
+
+          <!-- Floating tooltip -->
+          <div id="canvasTooltip" class="pointer-events-none hidden absolute z-20 bg-slate-900/95 text-white text-xs rounded-xl px-3 py-2 shadow-lg max-w-[220px] backdrop-blur-sm">
+          </div>
+        </div>
+
+        <!-- Bottom legend -->
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Netanyahu government
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-teal-600 inline-block"></span> Eisenkot government
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-4 h-0.5 bg-indigo-600 inline-block"></span> Displacement (Shift)
+            </span>
+          </div>
+          <span class="italic">Tip: Drag any node to recalculate the balance live.</span>
+        </div>
+      </div>
+
+      <!-- Ministers Control Side Panel (4 cols on desktop) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col max-h-[780px]">
+        <!-- Tabs -->
+        <div class="grid grid-cols-2 border-b border-slate-200 p-1.5 gap-1.5 bg-slate-50/70 rounded-t-2xl">
+          <button id="tabEisenkot" class="tab-btn py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer bg-white text-teal-700 shadow-sm border border-teal-200/70">
+            <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+            Eisenkot Cabinet
+          </button>
+          <button id="tabNetanyahu" class="tab-btn py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer text-slate-600 hover:bg-white/60">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            Netanyahu Cabinet
+          </button>
+        </div>
+
+        <!-- Scrollable ministers list -->
+        <div id="ministersList" class="p-4 space-y-3 overflow-y-auto custom-scroll flex-1">
+          <!-- Populated dynamically with JS -->
+        </div>
+
+        <!-- Formula footer -->
+        <div class="p-3.5 border-t border-slate-100 bg-slate-50/80 rounded-b-2xl text-[11px] text-slate-500 leading-relaxed">
+          <strong class="text-slate-700">Weighted center of gravity calculation:</strong><br />
+          Each active minister contributes their position multiplied by their political weight (wᵢ). The resultant vector is obtained as:
+          <span class="font-mono text-[10px] bg-white px-1.5 py-0.5 rounded border border-slate-200 inline-block mt-1">
+            X̄ = Σ(wᵢ·xᵢ) / Σwᵢ &nbsp;|&nbsp; Ȳ = Σ(wᵢ·yᵢ) / Σwᵢ
+          </span>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Methodological footer note -->
+    <footer class="mt-6 text-xs text-slate-500 bg-white border border-slate-200 rounded-2xl p-4">
+      <strong class="text-slate-700">Methodological note:</strong> This simulator is an analytical and illustrative tool. Initial coordinates (X, Y) and portfolio weights reflect approximate reference positions to facilitate debate on political shifts in Israel; users can freely modify each value to reflect different interpretations.
+    </footer>
+  </div>
+
+  <!-- Modal to add custom actor -->
+  <div id="addActorModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-slate-900">Add custom minister or actor</h3>
+        <button id="btnCloseAddModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="addActorForm" class="space-y-3.5 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Actor name</label>
+          <input type="text" id="newActorName" required placeholder="e.g. Benny Gantz" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Position or role</label>
+          <input type="text" id="newActorRole" placeholder="e.g. External partner / Minister" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Government</label>
+          <select id="newActorGov" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900">
+            <option value="eisenkot">Eisenkot government</option>
+            <option value="netanyahu">Netanyahu government</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">X-axis (-10 to 10)</label>
+            <input type="number" id="newActorX" min="-10" max="10" step="0.5" value="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Y-axis (-10 to 10)</label>
+            <input type="number" id="newActorY" min="-10" max="10" step="0.5" value="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Weight (1 to 10)</label>
+            <input type="number" id="newActorWeight" min="1" max="10" step="1" value="5" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btnCancelAddModal" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer">
+            Add to chart
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
+  <!-- Application Logic -->
   <script>
-    const defaultActors = [
+    // =========================================================================
+    // 1. INITIAL DATA (Illustrative and editable)
+    // =========================================================================
+    const INITIAL_MINISTERS = [
       // Netanyahu government
-      { id: 'n1', gov: 'netanyahu', name: 'Benjamin Netanyahu', x: 5.5, y: -4.5, w: 2.0, active: true },
-      { id: 'n2', gov: 'netanyahu', name: 'Israel Katz', x: 7.0, y: -4.0, w: 1.3, active: true },
-      { id: 'n3', gov: 'netanyahu', name: "Gideon Sa'ar", x: 5.0, y: 1.0, w: 1.0, active: true },
-      { id: 'n4', gov: 'netanyahu', name: 'Aryeh Deri / Shas', x: 4.0, y: -7.5, w: 1.2, active: true },
-      { id: 'n5', gov: 'netanyahu', name: 'Bezalel Smotrich', x: 9.0, y: -8.5, w: 1.4, active: true },
-      { id: 'n6', gov: 'netanyahu', name: 'Itamar Ben-Gvir', x: 9.5, y: -8.0, w: 1.4, active: true },
-      { id: 'n7', gov: 'netanyahu', name: 'Yariv Levin', x: 6.5, y: -9.2, w: 1.2, active: true },
-      // Eisenkot government
-      { id: 'e1', gov: 'eisenkot', name: 'Gadi Eisenkot', x: 0.5, y: 5.5, w: 2.0, active: true },
-      { id: 'e2', gov: 'eisenkot', name: 'Yair Lapid', x: -2.5, y: 8.0, w: 1.5, active: true },
-      { id: 'e3', gov: 'eisenkot', name: 'Yair Golan', x: -6.5, y: 8.5, w: 1.2, active: true },
-      { id: 'e4', gov: 'eisenkot', name: 'Avigdor Liberman', x: 4.5, y: 8.5, w: 1.4, active: true },
-      { id: 'e5', gov: 'eisenkot', name: 'UTJ (Ultra-Orthodox)', x: 3.0, y: -8.0, w: 1.1, active: true },
-      { id: 'e6', gov: 'eisenkot', name: "Ra'am", x: -7.0, y: -3.0, w: 1.0, active: true },
+      { id: 'net-1', gov: 'netanyahu', name: 'Benjamin Netanyahu', role: 'Prime Minister', x: 5.5, y: -4.5, weight: 10, active: true },
+      { id: 'net-2', gov: 'netanyahu', name: 'Bezalel Smotrich', role: 'Finance', x: 9.0, y: -8.5, weight: 8, active: true },
+      { id: 'net-3', gov: 'netanyahu', name: 'Itamar Ben-Gvir', role: 'National Security', x: 9.5, y: -8.0, weight: 8, active: true },
+      { id: 'net-4', gov: 'netanyahu', name: 'Yariv Levin', role: 'Justice', x: 6.5, y: -9.0, weight: 7, active: true },
+      { id: 'net-5', gov: 'netanyahu', name: 'Israel Katz', role: 'Defense', x: 7.0, y: -4.0, weight: 7, active: true },
+      { id: 'net-6', gov: 'netanyahu', name: "Gideon Sa'ar", role: 'Foreign Affairs', x: 5.0, y: 1.0, weight: 5, active: true },
+      { id: 'net-7', gov: 'netanyahu', name: 'Aryeh Deri / Shas', role: 'Interior / Health', x: 4.0, y: -7.5, weight: 6, active: true },
+
+      // Eisenkot government (sworn in Dec 2026)
+      { id: 'eis-1', gov: 'eisenkot', name: 'Gadi Eisenkot', role: 'Prime Minister', x: 0.5, y: 5.5, weight: 10, active: true },
+      { id: 'eis-2', gov: 'eisenkot', name: 'Yair Lapid', role: 'Foreign Affairs', x: -2.5, y: 8.0, weight: 8, active: true },
+      { id: 'eis-3', gov: 'eisenkot', name: 'Avigdor Liberman', role: 'Defense', x: 4.5, y: 8.5, weight: 8, active: true },
+      { id: 'eis-4', gov: 'eisenkot', name: 'Yair Golan', role: 'National Security', x: -6.5, y: 8.5, weight: 7, active: true },
+      { id: 'eis-5', gov: 'eisenkot', name: 'UTJ (Ultra-Orthodox)', role: 'Coalition partner', x: 3.0, y: -8.0, weight: 5, active: true },
+      { id: 'eis-6', gov: 'eisenkot', name: "Ra'am", role: 'External support', x: -7.0, y: -3.0, weight: 4, active: true }
     ];
 
-    let actors = JSON.parse(JSON.stringify(defaultActors));
-    let currentView = 'both';
-    let sidebarGov = 'eisenkot';
+    // Global state
+    let ministers = JSON.parse(JSON.stringify(INITIAL_MINISTERS));
+    let activeTab = 'eisenkot'; // 'eisenkot' | 'netanyahu'
+    let viewMode = 'both';      // 'both' | 'netanyahu' | 'eisenkot'
+    let showIndividualVectors = false;
+    let showResultants = true;
+    let showShiftArrow = true;
+
+    // Canvas interaction variables
     let draggingId = null;
+    let hoveredId = null;
 
-    const svg = document.getElementById('chart');
-    const pad = { left: 68, right: 68, top: 44, bottom: 44 };
-    const W = 800, H = 500;
-    const plotW = W - pad.left - pad.right;
-    const plotH = H - pad.top - pad.bottom;
+    // DOM References
+    const canvas = document.getElementById('vectorCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrapper = document.getElementById('canvasWrapper');
+    const tooltip = document.getElementById('canvasTooltip');
+    const ministersListEl = document.getElementById('ministersList');
 
-    function toSvgX(x) { return pad.left + ((x + 10) / 20) * plotW; }
-    function toSvgY(y) { return pad.top + ((10 - y) / 20) * plotH; }
-    function fromSvgX(px) { return Math.max(-10, Math.min(10, ((px - pad.left) / plotW) * 20 - 10)); }
-    function fromSvgY(py) { return Math.max(-10, Math.min(10, 10 - ((py - pad.top) / plotH) * 20)); }
+    // Internal margins of the Cartesian plane inside the canvas
+    const PADDING = 48;
+    const RANGE = 10; // Axes from -10 to +10
 
-    function createEl(tag, attrs = {}) {
-      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
-      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-      return el;
-    }
-
-    function calcResultant(gov) {
-      const list = actors.filter(a => a.gov === gov && a.active);
-      if (!list.length) return { x: 0, y: 0, mag: 0, angle: 0, count: 0 };
-      let sumW = 0, wx = 0, wy = 0;
-      for (const a of list) {
-        sumW += a.w;
-        wx += a.x * a.w;
-        wy += a.y * a.w;
+    // =========================================================================
+    // 2. MATHEMATICAL & VECTOR CALCULATIONS
+    // =========================================================================
+    function computeGovernmentVector(govKey) {
+      const list = ministers.filter(m => m.gov === govKey && m.active);
+      if (list.length === 0) {
+        return { x: 0, y: 0, mag: 0, angleDeg: 0, count: 0, totalWeight: 0 };
       }
-      const rx = wx / sumW;
-      const ry = wy / sumW;
-      const mag = Math.hypot(rx, ry);
-      const angle = Math.round((Math.atan2(ry, rx) * 180) / Math.PI);
-      return { x: rx, y: ry, mag, angle, count: list.length };
+      let sumW = 0;
+      let sumWX = 0;
+      let sumWY = 0;
+      for (const m of list) {
+        sumW += m.weight;
+        sumWX += m.weight * m.x;
+        sumWY += m.weight * m.y;
+      }
+      const x = sumW > 0 ? sumWX / sumW : 0;
+      const y = sumW > 0 ? sumWY / sumW : 0;
+      const mag = Math.hypot(x, y);
+      const angleDeg = (Math.atan2(y, x) * 180) / Math.PI;
+      return { x, y, mag, angleDeg, count: list.length, totalWeight: sumW };
     }
 
-    function updateSummary() {
-      const rn = calcResultant('netanyahu');
-      const re = calcResultant('eisenkot');
-
-      document.getElementById('netanyahu-count').textContent = `${rn.count} active`;
-      document.getElementById('netanyahu-coords').textContent = `(${rn.x.toFixed(1)}, ${rn.y.toFixed(1)})`;
-      document.getElementById('netanyahu-mag').textContent = rn.mag.toFixed(2);
-      document.getElementById('netanyahu-angle').textContent = `${rn.angle}°`;
-
-      document.getElementById('eisenkot-count').textContent = `${re.count} active`;
-      document.getElementById('eisenkot-coords').textContent = `(${re.x.toFixed(1)}, ${re.y.toFixed(1)})`;
-      document.getElementById('eisenkot-mag').textContent = re.mag.toFixed(2);
-      document.getElementById('eisenkot-angle').textContent = `${re.angle}°`;
+    function generateInterpretation(dx, dy, dist) {
+      if (dist < 0.35) {
+        return 'Both governments show a very similar center of gravity under the current configuration.';
+      }
+      const horiz = dx < -0.5 ? 'toward a more diplomatic/multilateral approach' : (dx > 0.5 ? 'toward a stronger security/sovereignty approach' : 'with little change on the security axis');
+      const vert = dy > 0.5 ? 'and more secular/institutional.' : (dy < -0.5 ? 'and more religious/reformist.' : 'and no significant change on the institutional axis.');
+      return `Shift ${horiz} ${vert}`;
     }
 
-    function renderChart() {
-      svg.innerHTML = '';
-      const defs = createEl('defs');
-      const markers = [
-        { id: 'arrow-netanyahu', color: '#d97706' },
-        { id: 'arrow-eisenkot', color: '#0d9488' },
-        { id: 'arrow-shift', color: '#6366f1' }
-      ];
-      markers.forEach(m => {
-        const marker = createEl('marker', {
-          id: m.id, markerWidth: 8, markerHeight: 8, refX: 6.5, refY: 3.5, orient: 'auto'
-        });
-        marker.appendChild(createEl('polygon', { points: '0 0, 8 3.5, 0 7', fill: m.color }));
-        defs.appendChild(marker);
-      });
-      svg.appendChild(defs);
+    // Conversion from logical coordinates [-10, 10] to canvas CSS pixels
+    function toCanvasXY(x, y, width, height) {
+      const plotW = width - PADDING * 2;
+      const plotH = height - PADDING * 2;
+      const cx = PADDING + ((x + RANGE) / (RANGE * 2)) * plotW;
+      const cy = PADDING + ((RANGE - y) / (RANGE * 2)) * plotH;
+      return { cx, cy };
+    }
 
-      const cx = toSvgX(0), cy = toSvgY(0);
+    function toLogicalXY(cx, cy, width, height) {
+      const plotW = width - PADDING * 2;
+      const plotH = height - PADDING * 2;
+      let x = ((cx - PADDING) / plotW) * (RANGE * 2) - RANGE;
+      let y = RANGE - ((cy - PADDING) / plotH) * (RANGE * 2);
+      x = Math.max(-RANGE, Math.min(RANGE, Math.round(x * 2) / 2));
+      y = Math.max(-RANGE, Math.min(RANGE, Math.round(y * 2) / 2));
+      return { x, y };
+    }
 
-      // Subtle quadrant shading
-      svg.appendChild(createEl('rect', { x: pad.left, y: pad.top, width: cx - pad.left, height: cy - pad.top, fill: '#f8fafc' }));
-      svg.appendChild(createEl('rect', { x: cx, y: pad.top, width: pad.left + plotW - cx, height: cy - pad.top, fill: '#f1f5f9', opacity: 0.55 }));
-      svg.appendChild(createEl('rect', { x: pad.left, y: cy, width: cx - pad.left, height: pad.top + plotH - cy, fill: '#f5f3ff', opacity: 0.45 }));
-      svg.appendChild(createEl('rect', { x: cx, y: cy, width: pad.left + plotW - cx, height: pad.top + plotH - cy, fill: '#fffbeb', opacity: 0.65 }));
+    // =========================================================================
+    // 3. CANVAS RENDERING
+    // =========================================================================
+    function resizeAndDraw() {
+      const rect = canvasWrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawChart(rect.width, rect.height);
+    }
 
-      // Grid lines
+    function drawArrow(x1, y1, x2, y2, color, lineWidth = 3, headLength = 12, dashed = false) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+
+      const angle = Math.atan2(dy, dx);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+      if (dashed) ctx.setLineDash([7, 5]);
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      // Arrowhead
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLength * Math.cos(angle - Math.PI / 6), y2 - headLength * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLength * Math.cos(angle + Math.PI / 6), y2 - headLength * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawChart(width, height) {
+      ctx.clearRect(0, 0, width, height);
+
+      const plotW = width - PADDING * 2;
+      const plotH = height - PADDING * 2;
+      const origin = toCanvasXY(0, 0, width, height);
+
+      // Subtle quadrant backgrounds
+      // Top-Left (Secular + Diplomatic)
+      ctx.fillStyle = 'rgba(20, 184, 166, 0.045)';
+      ctx.fillRect(PADDING, PADDING, plotW / 2, plotH / 2);
+      // Top-Right (Secular + Security)
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.04)';
+      ctx.fillRect(origin.cx, PADDING, plotW / 2, plotH / 2);
+      // Bottom-Left (Religious + Diplomatic)
+      ctx.fillStyle = 'rgba(139, 92, 246, 0.035)';
+      ctx.fillRect(PADDING, origin.cy, plotW / 2, plotH / 2);
+      // Bottom-Right (Religious + Security)
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.05)';
+      ctx.fillRect(origin.cx, origin.cy, plotW / 2, plotH / 2);
+
+      // Grid every 2 units
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
       for (let v = -10; v <= 10; v += 2) {
-        const gx = toSvgX(v);
-        const gy = toSvgY(v);
-        svg.appendChild(createEl('line', {
-          x1: gx, y1: pad.top, x2: gx, y2: pad.top + plotH,
-          stroke: v === 0 ? '#64748b' : '#e2e8f0', 'stroke-width': v === 0 ? 1.5 : 1
-        }));
-        svg.appendChild(createEl('line', {
-          x1: pad.left, y1: gy, x2: pad.left + plotW, y2: gy,
-          stroke: v === 0 ? '#64748b' : '#e2e8f0', 'stroke-width': v === 0 ? 1.5 : 1
-        }));
-        if (v !== 0 && v % 4 === 0) {
-          const tx = createEl('text', { x: gx, y: cy + 14, 'text-anchor': 'middle', 'font-size': 10, fill: '#64748b' });
-          tx.textContent = v > 0 ? `+${v}` : `${v}`;
-          svg.appendChild(tx);
-          const ty = createEl('text', { x: cx - 6, y: gy + 3, 'text-anchor': 'end', 'font-size': 10, fill: '#64748b' });
-          ty.textContent = v > 0 ? `+${v}` : `${v}`;
-          svg.appendChild(ty);
+        const px = toCanvasXY(v, 0, width, height).cx;
+        const py = toCanvasXY(0, v, width, height).cy;
+        ctx.beginPath();
+        ctx.moveTo(px, PADDING);
+        ctx.lineTo(px, height - PADDING);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(PADDING, py);
+        ctx.lineTo(width - PADDING, py);
+        ctx.stroke();
+      }
+
+      // Plot area border
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(PADDING, PADDING, plotW, plotH);
+
+      // Main axes (0,0)
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(PADDING, origin.cy);
+      ctx.lineTo(width - PADDING, origin.cy);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(origin.cx, PADDING);
+      ctx.lineTo(origin.cx, height - PADDING);
+      ctx.stroke();
+
+      // Quadrant labels inside the chart
+      ctx.font = '600 10px Inter, sans-serif';
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'left';
+      ctx.fillText('SECULAR + DIPLOMATIC', PADDING + 10, PADDING + 16);
+      ctx.fillText('RELIGIOUS + DIPLOMATIC', PADDING + 10, height - PADDING - 10);
+
+      ctx.textAlign = 'right';
+      ctx.fillText('SECULAR + SECURITY / SOVEREIGNTY', width - PADDING - 10, PADDING + 16);
+      ctx.fillText('RELIGIOUS + SECURITY / SOVEREIGNTY', width - PADDING - 10, height - PADDING - 10);
+
+      // Axis end labels
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.fillStyle = '#334155';
+      ctx.textAlign = 'center';
+      ctx.fillText('▲ Secular State / Judicial Independence (+10)', origin.cx, PADDING - 16);
+      ctx.fillText('▼ Religious State / Judicial Reform (-10)', origin.cx, height - PADDING + 28);
+
+      ctx.save();
+      ctx.translate(16, origin.cy);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('◀ Diplomatic / Two-State (-10)', 0, 0);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(width - 16, origin.cy);
+      ctx.rotate(Math.PI / 2);
+      ctx.fillText('Security / Sovereignty (+10) ▶', 0, 0);
+      ctx.restore();
+
+      // Subtle scale numbers
+      ctx.font = '500 9px Inter, sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'center';
+      for (const v of [-8, -4, 4, 8]) {
+        const px = toCanvasXY(v, 0, width, height).cx;
+        ctx.fillText(v > 0 ? `+${v}` : `${v}`, px, origin.cy + 12);
+        const py = toCanvasXY(0, v, width, height).cy;
+        ctx.fillText(v > 0 ? `+${v}` : `${v}`, origin.cx - 14, py + 3);
+      }
+
+      // Filter visible ministers by view mode
+      const visibleMinisters = ministers.filter(m => {
+        if (!m.active) return false;
+        if (viewMode === 'both') return true;
+        return m.gov === viewMode;
+      });
+
+      // 1. Individual vectors (optional)
+      if (showIndividualVectors) {
+        for (const m of visibleMinisters) {
+          const pt = toCanvasXY(m.x, m.y, width, height);
+          const color = m.gov === 'netanyahu' ? 'rgba(217, 119, 6, 0.35)' : 'rgba(13, 148, 136, 0.35)';
+          drawArrow(origin.cx, origin.cy, pt.cx, pt.cy, color, 1.5, 7, false);
         }
       }
 
-      // Outer border
-      svg.appendChild(createEl('rect', {
-        x: pad.left, y: pad.top, width: plotW, height: plotH, fill: 'none', stroke: '#cbd5e1', 'stroke-width': 1
-      }));
+      // Compute resultant vectors
+      const netVec = computeGovernmentVector('netanyahu');
+      const eisVec = computeGovernmentVector('eisenkot');
 
-      // Quadrant labels
-      const quads = [
-        { x: pad.left + 8, y: pad.top + 16, anchor: 'start', text: 'SECULAR + DIPLOMATIC' },
-        { x: pad.left + plotW - 8, y: pad.top + 16, anchor: 'end', text: 'SECULAR + SECURITY / SOVEREIGNTY' },
-        { x: pad.left + 8, y: pad.top + plotH - 8, anchor: 'start', text: 'RELIGIOUS + DIPLOMATIC' },
-        { x: pad.left + plotW - 8, y: pad.top + plotH - 8, anchor: 'end', text: 'RELIGIOUS + SECURITY / SOVEREIGNTY' }
-      ];
-      quads.forEach(q => {
-        const el = createEl('text', { x: q.x, y: q.y, 'text-anchor': q.anchor, class: 'quad-label' });
-        el.textContent = q.text;
-        svg.appendChild(el);
-      });
-
-      // Axis titles
-      const topT = createEl('text', { x: cx, y: 24, 'text-anchor': 'middle', class: 'axis-title' });
-      topT.textContent = '▲ Secular State / Judicial Independence (+10)';
-      svg.appendChild(topT);
-
-      const botT = createEl('text', { x: cx, y: H - 16, 'text-anchor': 'middle', class: 'axis-title' });
-      botT.textContent = '▼ Religious State / Judicial Reform (-10)';
-      svg.appendChild(botT);
-
-      const leftT = createEl('text', {
-        x: 24, y: cy, 'text-anchor': 'middle', class: 'axis-title', transform: `rotate(-90 24 ${cy})`
-      });
-      leftT.textContent = '▼ Diplomatic / Two-State (-10)';
-      svg.appendChild(leftT);
-
-      const rightT = createEl('text', {
-        x: W - 24, y: cy, 'text-anchor': 'middle', class: 'axis-title', transform: `rotate(90 ${W - 24} ${cy})`
-      });
-      rightT.textContent = 'Security / Sovereignty (+10) ▼';
-      svg.appendChild(rightT);
-
-      const showInd = document.getElementById('toggle-individual').checked;
-      const showRes = document.getElementById('toggle-resultant').checked;
-      const showShift = document.getElementById('toggle-shift').checked;
-
-      const visibleActors = actors.filter(a => a.active && (currentView === 'both' || currentView === a.gov));
-
-      // Individual vectors
-      if (showInd) {
-        visibleActors.forEach(a => {
-          const color = a.gov === 'netanyahu' ? '#f59e0b' : '#0d9488';
-          svg.appendChild(createEl('line', {
-            x1: cx, y1: cy, x2: toSvgX(a.x), y2: toSvgY(a.y),
-            stroke: color, 'stroke-width': 1.5, opacity: 0.45
-          }));
-        });
-      }
-
-      // Resultant vectors
-      const rn = calcResultant('netanyahu');
-      const re = calcResultant('eisenkot');
-
-      if (showRes) {
-        if ((currentView === 'both' || currentView === 'netanyahu') && rn.count > 0) {
-          svg.appendChild(createEl('line', {
-            x1: cx, y1: cy, x2: toSvgX(rn.x), y2: toSvgY(rn.y),
-            stroke: '#d97706', 'stroke-width': 3.5, 'marker-end': 'url(#arrow-netanyahu)'
-          }));
+      // 2. Resultant vectors from origin
+      if (showResultants) {
+        if ((viewMode === 'both' || viewMode === 'netanyahu') && netVec.count > 0) {
+          const netPt = toCanvasXY(netVec.x, netVec.y, width, height);
+          drawArrow(origin.cx, origin.cy, netPt.cx, netPt.cy, '#d97706', 4, 14, false);
         }
-        if ((currentView === 'both' || currentView === 'eisenkot') && re.count > 0) {
-          svg.appendChild(createEl('line', {
-            x1: cx, y1: cy, x2: toSvgX(re.x), y2: toSvgY(re.y),
-            stroke: '#0d9488', 'stroke-width': 3.5, 'marker-end': 'url(#arrow-eisenkot)'
-          }));
+        if ((viewMode === 'both' || viewMode === 'eisenkot') && eisVec.count > 0) {
+          const eisPt = toCanvasXY(eisVec.x, eisVec.y, width, height);
+          drawArrow(origin.cx, origin.cy, eisPt.cx, eisPt.cy, '#0d9488', 4, 14, false);
         }
       }
 
-      // Shift arrow (Netanyahu -> Eisenkot)
-      if (showShift && currentView === 'both' && rn.count > 0 && re.count > 0) {
-        svg.appendChild(createEl('line', {
-          x1: toSvgX(rn.x), y1: toSvgY(rn.y), x2: toSvgX(re.x), y2: toSvgY(re.y),
-          stroke: '#6366f1', 'stroke-width': 2.5, 'stroke-dasharray': '7 5', 'marker-end': 'url(#arrow-shift)'
-        }));
+      // 3. Shift arrow ("Government change")
+      if (showShiftArrow && viewMode === 'both' && netVec.count > 0 && eisVec.count > 0) {
+        const netPt = toCanvasXY(netVec.x, netVec.y, width, height);
+        const eisPt = toCanvasXY(eisVec.x, eisVec.y, width, height);
+        drawArrow(netPt.cx, netPt.cy, eisPt.cx, eisPt.cy, '#4f46e5', 3.5, 13, true);
       }
 
-      // Actor nodes & labels
-      visibleActors.forEach(a => {
-        const px = toSvgX(a.x), py = toSvgY(a.y);
-        const r = 6 + a.w * 2.2;
-        const fill = a.gov === 'netanyahu' ? '#f59e0b' : '#0d9488';
+      // 4. Points and labels for each minister
+      for (const m of visibleMinisters) {
+        const pt = toCanvasXY(m.x, m.y, width, height);
+        const radius = 5 + (m.weight / 10) * 7; // Size proportional to weight
+        const isNet = m.gov === 'netanyahu';
+        const isActiveHover = hoveredId === m.id || draggingId === m.id;
 
-        const circle = createEl('circle', {
-          cx: px, cy: py, r, fill, stroke: '#ffffff', 'stroke-width': 2, class: 'actor-node', 'data-id': a.id
-        });
-        circle.addEventListener('pointerdown', e => {
-          draggingId = a.id;
-          circle.setPointerCapture(e.pointerId);
-        });
-        svg.appendChild(circle);
+        ctx.save();
+        if (isActiveHover) {
+          ctx.beginPath();
+          ctx.arc(pt.cx, pt.cy, radius + 5, 0, Math.PI * 2);
+          ctx.fillStyle = isNet ? 'rgba(217, 119, 6, 0.22)' : 'rgba(13, 148, 136, 0.22)';
+          ctx.fill();
+        }
 
-        const labelX = a.x > 6.5 ? px - r - 6 : px + r + 6;
-        const anchor = a.x > 6.5 ? 'end' : 'start';
-        const label = createEl('text', {
-          x: labelX, y: py + 4, 'text-anchor': anchor, class: 'actor-label'
-        });
-        label.textContent = a.name;
-        svg.appendChild(label);
-      });
+        ctx.beginPath();
+        ctx.arc(pt.cx, pt.cy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = isNet ? '#f59e0b' : '#0d9488';
+        ctx.fill();
+        ctx.lineWidth = isActiveHover ? 2.5 : 1.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
 
-      updateSummary();
+        // Name label with subtle background for readability
+        const label = m.name;
+        ctx.font = isActiveHover ? '700 11px Inter, sans-serif' : '600 10.5px Inter, sans-serif';
+        const textW = ctx.measureText(label).width;
+        const labelX = pt.cx + radius + 6;
+        const labelY = pt.cy;
+
+        // Avoid overflowing right edge
+        const finalX = (labelX + textW + 6 > width - PADDING) ? pt.cx - radius - 6 - textW : labelX;
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.fillRect(finalX - 3, labelY - 7.5, textW + 6, 15);
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, finalX, labelY);
+        ctx.restore();
+      }
     }
 
-    function getSvgPoint(e) {
-      const pt = svg.createSVGPoint();
-      pt.x = e.clientX;
-      pt.y = e.clientY;
-      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    // =========================================================================
+    // 4. METRICS & SIDE PANEL UPDATES
+    // =========================================================================
+    function updateMetrics() {
+      const net = computeGovernmentVector('netanyahu');
+      const eis = computeGovernmentVector('eisenkot');
+
+      document.getElementById('netCountBadge').textContent = `${net.count} active`;
+      document.getElementById('netCoords').textContent = `(${net.x.toFixed(1)}, ${net.y.toFixed(1)})`;
+      document.getElementById('netMag').textContent = net.mag.toFixed(2);
+      document.getElementById('netAngle').textContent = `${net.angleDeg.toFixed(0)}°`;
+
+      document.getElementById('eisCountBadge').textContent = `${eis.count} active`;
+      document.getElementById('eisCoords').textContent = `(${eis.x.toFixed(1)}, ${eis.y.toFixed(1)})`;
+      document.getElementById('eisMag').textContent = eis.mag.toFixed(2);
+      document.getElementById('eisAngle').textContent = `${eis.angleDeg.toFixed(0)}°`;
+
+      const dx = eis.x - net.x;
+      const dy = eis.y - net.y;
+      const dist = Math.hypot(dx, dy);
+
+      document.getElementById('shiftDistBadge').textContent = `Dist: ${dist.toFixed(2)}`;
+      const dxStr = dx >= 0 ? `+${dx.toFixed(1)}` : dx.toFixed(1);
+      const dyStr = dy >= 0 ? `+${dy.toFixed(1)}` : dy.toFixed(1);
+      document.getElementById('shiftDelta').textContent = `${dxStr} / ${dyStr}`;
+      document.getElementById('shiftSummary').textContent = generateInterpretation(dx, dy, dist);
     }
 
-    svg.addEventListener('pointermove', e => {
-      if (!draggingId) return;
-      const actor = actors.find(a => a.id === draggingId);
-      if (!actor) return;
-      const p = getSvgPoint(e);
-      actor.x = Math.round(fromSvgX(p.x) * 2) / 2;
-      actor.y = Math.round(fromSvgY(p.y) * 2) / 2;
-      renderChart();
-      renderSidebar();
-    });
+    function renderMinistersList() {
+      const list = ministers.filter(m => m.gov === activeTab);
+      const isNet = activeTab === 'netanyahu';
+      const sliderClass = isNet ? 'slider-amber' : 'slider-teal';
+      const badgeClass = isNet ? 'bg-amber-50 text-amber-700' : 'bg-teal-50 text-teal-700';
 
-    window.addEventListener('pointerup', () => { draggingId = null; });
+      ministersListEl.innerHTML = '';
 
-    function renderSidebar() {
-      const listEl = document.getElementById('actor-list');
-      listEl.innerHTML = '';
-      const filtered = actors.filter(a => a.gov === sidebarGov);
-      filtered.forEach(a => {
-        const div = document.createElement('div');
-        div.className = `actor-item${a.active ? '' : ' inactive'}`;
-        div.innerHTML = `
-          <div class="actor-top">
-            <label>
-              <input type="checkbox" ${a.active ? 'checked' : ''} data-toggle="${a.id}" />
-              ${a.name}
+      list.forEach(m => {
+        const card = document.createElement('div');
+        card.className = `rounded-xl border p-3 transition ${m.active ? 'bg-white border-slate-200 shadow-xs' : 'bg-slate-50 border-slate-200/70 opacity-65'}`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <label class="flex items-start gap-2.5 cursor-pointer flex-1">
+              <input type="checkbox" ${m.active ? 'checked' : ''} data-id="${m.id}" class="minister-toggle mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-500 cursor-pointer" />
+              <div>
+                <div class="text-xs font-bold text-slate-900 leading-tight">${m.name}</div>
+                <div class="text-[11px] text-slate-500">${m.role}</div>
+              </div>
             </label>
-            <span class="coords-pill">(${a.x.toFixed(1)}, ${a.y.toFixed(1)})</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${badgeClass}">
+                (${m.x.toFixed(1)}, ${m.y.toFixed(1)})
+              </span>
+              <button data-delete="${m.id}" title="Remove actor" class="delete-btn text-slate-300 hover:text-rose-500 transition p-0.5 cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
           </div>
-          <div class="weight-row">
-            <span>Weight</span>
-            <input type="range" min="0.2" max="3" step="0.1" value="${a.w}" data-weight="${a.id}" />
-            <strong>${a.w.toFixed(1)}</strong>
+
+          <div class="mt-2.5 flex items-center gap-3">
+            <span class="text-[11px] font-medium text-slate-500 w-18 shrink-0">Weight: <strong class="text-slate-800">${m.weight}</strong></span>
+            <input type="range" min="1" max="10" step="1" value="${m.weight}" data-weight-id="${m.id}" class="weight-slider ${sliderClass} flex-1" ${m.active ? '' : 'disabled'} />
           </div>
         `;
-        div.querySelector(`[data-toggle="${a.id}"]`).addEventListener('change', e => {
-          a.active = e.target.checked;
-          renderChart();
-          renderSidebar();
+        ministersListEl.appendChild(card);
+      });
+
+      // Checkbox events
+      ministersListEl.querySelectorAll('.minister-toggle').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const target = ministers.find(x => x.id === e.target.dataset.id);
+          if (target) {
+            target.active = e.target.checked;
+            refreshAll();
+          }
         });
-        div.querySelector(`[data-weight="${a.id}"]`).addEventListener('input', e => {
-          a.w = parseFloat(e.target.value);
-          renderChart();
-          renderSidebar();
+      });
+
+      // Slider events
+      ministersListEl.querySelectorAll('.weight-slider').forEach(sl => {
+        sl.addEventListener('input', (e) => {
+          const target = ministers.find(x => x.id === e.target.dataset.weightId);
+          if (target) {
+            target.weight = parseInt(e.target.value, 10);
+            const labelStrong = e.target.parentElement.querySelector('strong');
+            if (labelStrong) labelStrong.textContent = target.weight;
+            updateMetrics();
+            resizeAndDraw();
+          }
         });
-        listEl.appendChild(div);
+      });
+
+      // Delete events
+      ministersListEl.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = e.currentTarget.dataset.delete;
+          ministers = ministers.filter(x => x.id !== id);
+          refreshAll();
+        });
       });
     }
 
-    document.querySelectorAll('#view-tabs button').forEach(btn => {
+    function refreshAll() {
+      updateMetrics();
+      renderMinistersList();
+      resizeAndDraw();
+    }
+
+    // =========================================================================
+    // 5. DRAG & DROP INTERACTION + TOOLTIP ON CANVAS
+    // =========================================================================
+    function getPointerPos(evt) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        cx: evt.clientX - rect.left,
+        cy: evt.clientY - rect.top,
+        width: rect.width,
+        height: rect.height
+      };
+    }
+
+    function findMinisterAt(cx, cy, width, height) {
+      const visible = ministers.filter(m => m.active && (viewMode === 'both' || m.gov === viewMode));
+      // Search top to bottom (reverse)
+      for (let i = visible.length - 1; i >= 0; i--) {
+        const m = visible[i];
+        const pt = toCanvasXY(m.x, m.y, width, height);
+        const radius = 5 + (m.weight / 10) * 7 + 6; // extra touch margin
+        if (Math.hypot(cx - pt.cx, cy - pt.cy) <= radius) {
+          return m;
+        }
+      }
+      return null;
+    }
+
+    function showTooltip(m, cx, cy, width) {
+      tooltip.innerHTML = `
+        <div class="font-bold text-white">${m.name}</div>
+        <div class="text-slate-300 text-[11px] mb-1">${m.role} · ${m.gov === 'netanyahu' ? 'Netanyahu' : 'Eisenkot'}</div>
+        <div class="text-[11px] font-mono text-amber-300">X: ${m.x.toFixed(1)} | Y: ${m.y.toFixed(1)} | Weight: ${m.weight}</div>
+      `;
+      tooltip.classList.remove('hidden');
+      const offsetX = cx > width * 0.65 ? cx - 190 : cx + 16;
+      const offsetY = Math.max(10, cy - 28);
+      tooltip.style.left = `${offsetX}px`;
+      tooltip.style.top = `${offsetY}px`;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const { cx, cy, width, height } = getPointerPos(e);
+      const hit = findMinisterAt(cx, cy, width, height);
+      if (hit) {
+        draggingId = hit.id;
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = 'grabbing';
+        showTooltip(hit, cx, cy, width);
+        resizeAndDraw();
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const { cx, cy, width, height } = getPointerPos(e);
+
+      if (draggingId) {
+        const m = ministers.find(x => x.id === draggingId);
+        if (m) {
+          const { x, y } = toLogicalXY(cx, cy, width, height);
+          m.x = x;
+          m.y = y;
+          showTooltip(m, cx, cy, width);
+          updateMetrics();
+          resizeAndDraw();
+        }
+        return;
+      }
+
+      const hit = findMinisterAt(cx, cy, width, height);
+      if (hit) {
+        hoveredId = hit.id;
+        canvas.style.cursor = 'grab';
+        showTooltip(hit, cx, cy, width);
+      } else {
+        hoveredId = null;
+        canvas.style.cursor = 'default';
+        tooltip.classList.add('hidden');
+      }
+      resizeAndDraw();
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (draggingId) {
+        draggingId = null;
+        canvas.releasePointerCapture(e.pointerId);
+        canvas.style.cursor = 'default';
+        renderMinistersList();
+        resizeAndDraw();
+      }
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      if (!draggingId) {
+        hoveredId = null;
+        tooltip.classList.add('hidden');
+        resizeAndDraw();
+      }
+    });
+
+    // =========================================================================
+    // 6. UI EVENTS (Tabs, Views, Toggles, Modal)
+    // =========================================================================
+    document.getElementById('tabEisenkot').addEventListener('click', () => {
+      activeTab = 'eisenkot';
+      document.getElementById('tabEisenkot').className = 'tab-btn py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer bg-white text-teal-700 shadow-sm border border-teal-200/70';
+      document.getElementById('tabNetanyahu').className = 'tab-btn py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer text-slate-600 hover:bg-white/60';
+      renderMinistersList();
+    });
+
+    document.getElementById('tabNetanyahu').addEventListener('click', () => {
+      activeTab = 'netanyahu';
+      document.getElementById('tabNetanyahu').className = 'tab-btn py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer bg-white text-amber-700 shadow-sm border border-amber-200/70';
+      document.getElementById('tabEisenkot').className = 'tab-btn py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer text-slate-600 hover:bg-white/60';
+      renderMinistersList();
+    });
+
+    document.querySelectorAll('.view-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#view-tabs button').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentView = btn.dataset.view;
-        renderChart();
+        viewMode = btn.dataset.view;
+        document.querySelectorAll('.view-btn').forEach(b => {
+          b.className = 'view-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900';
+        });
+        btn.className = 'view-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-white text-slate-900 shadow-sm';
+        resizeAndDraw();
       });
     });
 
-    document.getElementById('tab-eisenkot').addEventListener('click', () => {
-      sidebarGov = 'eisenkot';
-      document.getElementById('tab-eisenkot').classList.add('active');
-      document.getElementById('tab-netanyahu').classList.remove('active');
-      renderSidebar();
+    document.getElementById('toggleIndividualVectors').addEventListener('change', (e) => {
+      showIndividualVectors = e.target.checked;
+      resizeAndDraw();
+    });
+    document.getElementById('toggleResultants').addEventListener('change', (e) => {
+      showResultants = e.target.checked;
+      resizeAndDraw();
+    });
+    document.getElementById('toggleShiftArrow').addEventListener('change', (e) => {
+      showShiftArrow = e.target.checked;
+      resizeAndDraw();
     });
 
-    document.getElementById('tab-netanyahu').addEventListener('click', () => {
-      sidebarGov = 'netanyahu';
-      document.getElementById('tab-netanyahu').classList.add('active');
-      document.getElementById('tab-eisenkot').classList.remove('active');
-      renderSidebar();
+    document.getElementById('btnReset').addEventListener('click', () => {
+      ministers = JSON.parse(JSON.stringify(INITIAL_MINISTERS));
+      refreshAll();
     });
 
-    ['toggle-individual', 'toggle-resultant', 'toggle-shift'].forEach(id => {
-      document.getElementById(id).addEventListener('change', renderChart);
+    // Modal to add actor
+    const addModal = document.getElementById('addActorModal');
+    const closeAddModal = () => addModal.classList.add('hidden');
+    document.getElementById('btnOpenAddModal').addEventListener('click', () => addModal.classList.remove('hidden'));
+    document.getElementById('btnCloseAddModal').addEventListener('click', closeAddModal);
+    document.getElementById('btnCancelAddModal').addEventListener('click', closeAddModal);
+
+    document.getElementById('addActorForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newActorName').value.trim();
+      const role = document.getElementById('newActorRole').value.trim() || 'Custom actor';
+      const gov = document.getElementById('newActorGov').value;
+      const x = Math.max(-10, Math.min(10, parseFloat(document.getElementById('newActorX').value) || 0));
+      const y = Math.max(-10, Math.min(10, parseFloat(document.getElementById('newActorY').value) || 0));
+      const weight = Math.max(1, Math.min(10, parseInt(document.getElementById('newActorWeight').value, 10) || 5));
+
+      ministers.push({
+        id: `custom-${Date.now()}`,
+        gov,
+        name,
+        role,
+        x,
+        y,
+        weight,
+        active: true
+      });
+
+      e.target.reset();
+      closeAddModal();
+      // Switch tab to the government where the actor was added
+      if (gov === 'eisenkot') {
+        document.getElementById('tabEisenkot').click();
+      } else {
+        document.getElementById('tabNetanyahu').click();
+      }
+      refreshAll();
     });
 
-    document.getElementById('btn-add').addEventListener('click', () => {
-      document.getElementById('add-form').classList.toggle('open');
-    });
-
-    document.getElementById('confirm-add').addEventListener('click', () => {
-      const name = document.getElementById('new-name').value.trim();
-      if (!name) return;
-      const x = Math.max(-10, Math.min(10, parseFloat(document.getElementById('new-x').value) || 0));
-      const y = Math.max(-10, Math.min(10, parseFloat(document.getElementById('new-y').value) || 0));
-      const w = Math.max(0.2, Math.min(3, parseFloat(document.getElementById('new-w').value) || 1));
-      actors.push({ id: 'c' + Date.now(), gov: sidebarGov, name, x, y, w, active: true });
-      document.getElementById('new-name').value = '';
-      document.getElementById('add-form').classList.remove('open');
-      renderChart();
-      renderSidebar();
-    });
-
-    document.getElementById('btn-reset').addEventListener('click', () => {
-      actors = JSON.parse(JSON.stringify(defaultActors));
-      renderChart();
-      renderSidebar();
-    });
-
-    renderChart();
-    renderSidebar();
+    // Initialization and responsive resizing
+    window.addEventListener('resize', resizeAndDraw);
+    window.onload = function () {
+      refreshAll();
+    };
   </script>
 </body>
 </html>
