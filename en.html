@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Political Vector Simulator: Netanyahu vs. Eisenkot</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --netanyahu: #f59e0b;
+      --netanyahu-dark: #d97706;
+      --netanyahu-bg: #fffbeb;
+      --eisenkot: #0d9488;
+      --eisenkot-dark: #0f766e;
+      --eisenkot-bg: #f0fdfa;
+      --shift: #6366f1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .stat-card.netanyahu { border-color: #fde68a; }
+    .stat-card.eisenkot { border-color: #99f6e4; }
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .netanyahu .badge { background: var(--netanyahu-bg); color: var(--netanyahu-dark); }
+    .eisenkot .badge { background: var(--eisenkot-bg); color: var(--eisenkot-dark); }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .metric {
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .metric-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .metric-value {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .netanyahu .metric-value.highlight { color: var(--netanyahu-dark); }
+    .eisenkot .metric-value.highlight { color: var(--eisenkot-dark); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .segmented {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .segmented button.active {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .toggles label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 430px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    svg#chart {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      user-select: none;
+    }
+    .actor-node { cursor: grab; }
+    .actor-node:active { cursor: grabbing; }
+    .actor-label {
+      font-size: 11px;
+      font-weight: 600;
+      fill: #0f172a;
+      pointer-events: none;
+    }
+    .quad-label {
+      font-size: 10px;
+      font-weight: 700;
+      fill: #64748b;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+    .axis-title {
+      font-size: 11px;
+      font-weight: 600;
+      fill: #334155;
+      pointer-events: none;
+    }
+    .sidebar-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .sidebar-tabs button {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .sidebar-tabs button.active.eisenkot {
+      background: var(--eisenkot-bg);
+      color: var(--eisenkot-dark);
+      border-color: #5eead4;
+    }
+    .sidebar-tabs button.active.netanyahu {
+      background: var(--netanyahu-bg);
+      color: var(--netanyahu-dark);
+      border-color: #fcd34d;
+    }
+    .actor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 410px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .actor-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      background: #ffffff;
+    }
+    .actor-item.inactive { opacity: 0.55; background: #f8fafc; }
+    .actor-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .actor-top label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .coords-pill {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .weight-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .weight-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--text);
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #e2e8f0; }
+    .btn.primary {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .btn.primary:hover { background: #1e293b; }
+    .note {
+      margin-top: 12px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .add-form {
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      background: #f8fafc;
+    }
+    .add-form.open { display: flex; }
+    .add-form input, .add-form select {
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+    .add-form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Political Vector Simulator: Netanyahu vs. Eisenkot</h1>
+        <p>Drag any minister on the plane, adjust portfolio weights, or toggle coalition partners to see how the resultant vector shifts in real time.</p>
+      </div>
+    </header>
+
+    <div class="summary-grid">
+      <div class="stat-card netanyahu">
+        <div class="stat-header">
+          <span><span class="dot" style="background: var(--netanyahu);"></span>Netanyahu Vector</span>
+          <span class="badge" id="netanyahu-count">7 active</span>
+        </div>
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-label">Coords (X, Y)</div>
+            <div class="metric-value" id="netanyahu-coords">(0.0, 0.0)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Magnitude</div>
+            <div class="metric-value highlight" id="netanyahu-mag">0.00</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Angle</div>
+            <div class="metric-value" id="netanyahu-angle">0°</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card eisenkot">
+        <div class="stat-header">
+          <span><span class="dot" style="background: var(--eisenkot);"></span>Eisenkot Vector</span>
+          <span class="badge" id="eisenkot-count">6 active</span>
+        </div>
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-label">Coords (X, Y)</div>
+            <div class="metric-value" id="eisenkot-coords">(0.0, 0.0)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Magnitude</div>
+            <div class="metric-value highlight" id="eisenkot-mag">0.00</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Angle</div>
+            <div class="metric-value" id="eisenkot-angle">0°</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="panel">
+        <div class="toolbar">
+          <div class="segmented" id="view-tabs">
+            <button data-view="both" class="active">Both Governments</button>
+            <button data-view="netanyahu">Netanyahu Only</button>
+            <button data-view="eisenkot">Eisenkot Only</button>
+          </div>
+          <div class="toggles">
+            <label><input type="checkbox" id="toggle-individual" checked /> Individual vectors</label>
+            <label><input type="checkbox" id="toggle-resultant" checked /> Resultant vectors</label>
+            <label><input type="checkbox" id="toggle-shift" checked /> Shift arrow</label>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <svg id="chart" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <p class="note">
+          <strong>Illustrative model:</strong> Default coordinates and weights are heuristic starting points based on public positions and typical portfolio influence. Adjust them freely to test your own hypotheses.
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="sidebar-tabs">
+          <button id="tab-eisenkot" class="active eisenkot">Eisenkot Cabinet</button>
+          <button id="tab-netanyahu" class="netanyahu">Netanyahu Cabinet</button>
+        </div>
+        <div class="actor-list" id="actor-list"></div>
+
+        <div class="add-form" id="add-form">
+          <input type="text" id="new-name" placeholder="Minister or party name" />
+          <div class="add-form-row">
+            <input type="number" id="new-x" placeholder="X (-10..10)" min="-10" max="10" step="0.5" value="0" />
+            <input type="number" id="new-y" placeholder="Y (-10..10)" min="-10" max="10" step="0.5" value="0" />
+            <input type="number" id="new-w" placeholder="Weight" min="0.2" max="3" step="0.1" value="1" />
+          </div>
+          <button class="btn primary" id="confirm-add">Save Actor</button>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="btn-add">+ Add Actor</button>
+          <button class="btn" id="btn-reset">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const defaultActors = [
+      // Netanyahu government
+      { id: 'n1', gov: 'netanyahu', name: 'Benjamin Netanyahu', x: 5.5, y: -4.5, w: 2.0, active: true },
+      { id: 'n2', gov: 'netanyahu', name: 'Israel Katz', x: 7.0, y: -4.0, w: 1.3, active: true },
+      { id: 'n3', gov: 'netanyahu', name: "Gideon Sa'ar", x: 5.0, y: 1.0, w: 1.0, active: true },
+      { id: 'n4', gov: 'netanyahu', name: 'Aryeh Deri / Shas', x: 4.0, y: -7.5, w: 1.2, active: true },
+      { id: 'n5', gov: 'netanyahu', name: 'Bezalel Smotrich', x: 9.0, y: -8.5, w: 1.4, active: true },
+      { id: 'n6', gov: 'netanyahu', name: 'Itamar Ben-Gvir', x: 9.5, y: -8.0, w: 1.4, active: true },
+      { id: 'n7', gov: 'netanyahu', name: 'Yariv Levin', x: 6.5, y: -9.2, w: 1.2, active: true },
+      // Eisenkot government
+      { id: 'e1', gov: 'eisenkot', name: 'Gadi Eisenkot', x: 0.5, y: 5.5, w: 2.0, active: true },
+      { id: 'e2', gov: 'eisenkot', name: 'Yair Lapid', x: -2.5, y: 8.0, w: 1.5, active: true },
+      { id: 'e3', gov: 'eisenkot', name: 'Yair Golan', x: -6.5, y: 8.5, w: 1.2, active: true },
+      { id: 'e4', gov: 'eisenkot', name: 'Avigdor Liberman', x: 4.5, y: 8.5, w: 1.4, active: true },
+      { id: 'e5', gov: 'eisenkot', name: 'UTJ (Ultra-Orthodox)', x: 3.0, y: -8.0, w: 1.1, active: true },
+      { id: 'e6', gov: 'eisenkot', name: "Ra'am", x: -7.0, y: -3.0, w: 1.0, active: true },
+    ];
+
+    let actors = JSON.parse(JSON.stringify(defaultActors));
+    let currentView = 'both';
+    let sidebarGov = 'eisenkot';
+    let draggingId = null;
+
+    const svg = document.getElementById('chart');
+    const pad = { left: 68, right: 68, top: 44, bottom: 44 };
+    const W = 800, H = 500;
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    function toSvgX(x) { return pad.left + ((x + 10) / 20) * plotW; }
+    function toSvgY(y) { return pad.top + ((10 - y) / 20) * plotH; }
+    function fromSvgX(px) { return Math.max(-10, Math.min(10, ((px - pad.left) / plotW) * 20 - 10)); }
+    function fromSvgY(py) { return Math.max(-10, Math.min(10, 10 - ((py - pad.top) / plotH) * 20)); }
+
+    function createEl(tag, attrs = {}) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    function calcResultant(gov) {
+      const list = actors.filter(a => a.gov === gov && a.active);
+      if (!list.length) return { x: 0, y: 0, mag: 0, angle: 0, count: 0 };
+      let sumW = 0, wx = 0, wy = 0;
+      for (const a of list) {
+        sumW += a.w;
+        wx += a.x * a.w;
+        wy += a.y * a.w;
+      }
+      const rx = wx / sumW;
+      const ry = wy / sumW;
+      const mag = Math.hypot(rx, ry);
+      const angle = Math.round((Math.atan2(ry, rx) * 180) / Math.PI);
+      return { x: rx, y: ry, mag, angle, count: list.length };
+    }
+
+    function updateSummary() {
+      const rn = calcResultant('netanyahu');
+      const re = calcResultant('eisenkot');
+
+      document.getElementById('netanyahu-count').textContent = `${rn.count} active`;
+      document.getElementById('netanyahu-coords').textContent = `(${rn.x.toFixed(1)}, ${rn.y.toFixed(1)})`;
+      document.getElementById('netanyahu-mag').textContent = rn.mag.toFixed(2);
+      document.getElementById('netanyahu-angle').textContent = `${rn.angle}°`;
+
+      document.getElementById('eisenkot-count').textContent = `${re.count} active`;
+      document.getElementById('eisenkot-coords').textContent = `(${re.x.toFixed(1)}, ${re.y.toFixed(1)})`;
+      document.getElementById('eisenkot-mag').textContent = re.mag.toFixed(2);
+      document.getElementById('eisenkot-angle').textContent = `${re.angle}°`;
+    }
+
+    function renderChart() {
+      svg.innerHTML = '';
+      const defs = createEl('defs');
+      const markers = [
+        { id: 'arrow-netanyahu', color: '#d97706' },
+        { id: 'arrow-eisenkot', color: '#0d9488' },
+        { id: 'arrow-shift', color: '#6366f1' }
+      ];
+      markers.forEach(m => {
+        const marker = createEl('marker', {
+          id: m.id, markerWidth: 8, markerHeight: 8, refX: 6.5, refY: 3.5, orient: 'auto'
+        });
+        marker.appendChild(createEl('polygon', { points: '0 0, 8 3.5, 0 7', fill: m.color }));
+        defs.appendChild(marker);
+      });
+      svg.appendChild(defs);
+
+      const cx = toSvgX(0), cy = toSvgY(0);
+
+      // Subtle quadrant shading
+      svg.appendChild(createEl('rect', { x: pad.left, y: pad.top, width: cx - pad.left, height: cy - pad.top, fill: '#f8fafc' }));
+      svg.appendChild(createEl('rect', { x: cx, y: pad.top, width: pad.left + plotW - cx, height: cy - pad.top, fill: '#f1f5f9', opacity: 0.55 }));
+      svg.appendChild(createEl('rect', { x: pad.left, y: cy, width: cx - pad.left, height: pad.top + plotH - cy, fill: '#f5f3ff', opacity: 0.45 }));
+      svg.appendChild(createEl('rect', { x: cx, y: cy, width: pad.left + plotW - cx, height: pad.top + plotH - cy, fill: '#fffbeb', opacity: 0.65 }));
+
+      // Grid lines
+      for (let v = -10; v <= 10; v += 2) {
+        const gx = toSvgX(v);
+        const gy = toSvgY(v);
+        svg.appendChild(createEl('line', {
+          x1: gx, y1: pad.top, x2: gx, y2: pad.top + plotH,
+          stroke: v === 0 ? '#64748b' : '#e2e8f0', 'stroke-width': v === 0 ? 1.5 : 1
+        }));
+        svg.appendChild(createEl('line', {
+          x1: pad.left, y1: gy, x2: pad.left + plotW, y2: gy,
+          stroke: v === 0 ? '#64748b' : '#e2e8f0', 'stroke-width': v === 0 ? 1.5 : 1
+        }));
+        if (v !== 0 && v % 4 === 0) {
+          const tx = createEl('text', { x: gx, y: cy + 14, 'text-anchor': 'middle', 'font-size': 10, fill: '#64748b' });
+          tx.textContent = v > 0 ? `+${v}` : `${v}`;
+          svg.appendChild(tx);
+          const ty = createEl('text', { x: cx - 6, y: gy + 3, 'text-anchor': 'end', 'font-size': 10, fill: '#64748b' });
+          ty.textContent = v > 0 ? `+${v}` : `${v}`;
+          svg.appendChild(ty);
+        }
+      }
+
+      // Outer border
+      svg.appendChild(createEl('rect', {
+        x: pad.left, y: pad.top, width: plotW, height: plotH, fill: 'none', stroke: '#cbd5e1', 'stroke-width': 1
+      }));
+
+      // Quadrant labels
+      const quads = [
+        { x: pad.left + 8, y: pad.top + 16, anchor: 'start', text: 'SECULAR + DIPLOMATIC' },
+        { x: pad.left + plotW - 8, y: pad.top + 16, anchor: 'end', text: 'SECULAR + SECURITY / SOVEREIGNTY' },
+        { x: pad.left + 8, y: pad.top + plotH - 8, anchor: 'start', text: 'RELIGIOUS + DIPLOMATIC' },
+        { x: pad.left + plotW - 8, y: pad.top + plotH - 8, anchor: 'end', text: 'RELIGIOUS + SECURITY / SOVEREIGNTY' }
+      ];
+      quads.forEach(q => {
+        const el = createEl('text', { x: q.x, y: q.y, 'text-anchor': q.anchor, class: 'quad-label' });
+        el.textContent = q.text;
+        svg.appendChild(el);
+      });
+
+      // Axis titles
+      const topT = createEl('text', { x: cx, y: 24, 'text-anchor': 'middle', class: 'axis-title' });
+      topT.textContent = '▲ Secular State / Judicial Independence (+10)';
+      svg.appendChild(topT);
+
+      const botT = createEl('text', { x: cx, y: H - 16, 'text-anchor': 'middle', class: 'axis-title' });
+      botT.textContent = '▼ Religious State / Judicial Reform (-10)';
+      svg.appendChild(botT);
+
+      const leftT = createEl('text', {
+        x: 24, y: cy, 'text-anchor': 'middle', class: 'axis-title', transform: `rotate(-90 24 ${cy})`
+      });
+      leftT.textContent = '▼ Diplomatic / Two-State (-10)';
+      svg.appendChild(leftT);
+
+      const rightT = createEl('text', {
+        x: W - 24, y: cy, 'text-anchor': 'middle', class: 'axis-title', transform: `rotate(90 ${W - 24} ${cy})`
+      });
+      rightT.textContent = 'Security / Sovereignty (+10) ▼';
+      svg.appendChild(rightT);
+
+      const showInd = document.getElementById('toggle-individual').checked;
+      const showRes = document.getElementById('toggle-resultant').checked;
+      const showShift = document.getElementById('toggle-shift').checked;
+
+      const visibleActors = actors.filter(a => a.active && (currentView === 'both' || currentView === a.gov));
+
+      // Individual vectors
+      if (showInd) {
+        visibleActors.forEach(a => {
+          const color = a.gov === 'netanyahu' ? '#f59e0b' : '#0d9488';
+          svg.appendChild(createEl('line', {
+            x1: cx, y1: cy, x2: toSvgX(a.x), y2: toSvgY(a.y),
+            stroke: color, 'stroke-width': 1.5, opacity: 0.45
+          }));
+        });
+      }
+
+      // Resultant vectors
+      const rn = calcResultant('netanyahu');
+      const re = calcResultant('eisenkot');
+
+      if (showRes) {
+        if ((currentView === 'both' || currentView === 'netanyahu') && rn.count > 0) {
+          svg.appendChild(createEl('line', {
+            x1: cx, y1: cy, x2: toSvgX(rn.x), y2: toSvgY(rn.y),
+            stroke: '#d97706', 'stroke-width': 3.5, 'marker-end': 'url(#arrow-netanyahu)'
+          }));
+        }
+        if ((currentView === 'both' || currentView === 'eisenkot') && re.count > 0) {
+          svg.appendChild(createEl('line', {
+            x1: cx, y1: cy, x2: toSvgX(re.x), y2: toSvgY(re.y),
+            stroke: '#0d9488', 'stroke-width': 3.5, 'marker-end': 'url(#arrow-eisenkot)'
+          }));
+        }
+      }
+
+      // Shift arrow (Netanyahu -> Eisenkot)
+      if (showShift && currentView === 'both' && rn.count > 0 && re.count > 0) {
+        svg.appendChild(createEl('line', {
+          x1: toSvgX(rn.x), y1: toSvgY(rn.y), x2: toSvgX(re.x), y2: toSvgY(re.y),
+          stroke: '#6366f1', 'stroke-width': 2.5, 'stroke-dasharray': '7 5', 'marker-end': 'url(#arrow-shift)'
+        }));
+      }
+
+      // Actor nodes & labels
+      visibleActors.forEach(a => {
+        const px = toSvgX(a.x), py = toSvgY(a.y);
+        const r = 6 + a.w * 2.2;
+        const fill = a.gov === 'netanyahu' ? '#f59e0b' : '#0d9488';
+
+        const circle = createEl('circle', {
+          cx: px, cy: py, r, fill, stroke: '#ffffff', 'stroke-width': 2, class: 'actor-node', 'data-id': a.id
+        });
+        circle.addEventListener('pointerdown', e => {
+          draggingId = a.id;
+          circle.setPointerCapture(e.pointerId);
+        });
+        svg.appendChild(circle);
+
+        const labelX = a.x > 6.5 ? px - r - 6 : px + r + 6;
+        const anchor = a.x > 6.5 ? 'end' : 'start';
+        const label = createEl('text', {
+          x: labelX, y: py + 4, 'text-anchor': anchor, class: 'actor-label'
+        });
+        label.textContent = a.name;
+        svg.appendChild(label);
+      });
+
+      updateSummary();
+    }
+
+    function getSvgPoint(e) {
+      const pt = svg.createSVGPoint();
+      pt.x = e.clientX;
+      pt.y = e.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    svg.addEventListener('pointermove', e => {
+      if (!draggingId) return;
+      const actor = actors.find(a => a.id === draggingId);
+      if (!actor) return;
+      const p = getSvgPoint(e);
+      actor.x = Math.round(fromSvgX(p.x) * 2) / 2;
+      actor.y = Math.round(fromSvgY(p.y) * 2) / 2;
+      renderChart();
+      renderSidebar();
+    });
+
+    window.addEventListener('pointerup', () => { draggingId = null; });
+
+    function renderSidebar() {
+      const listEl = document.getElementById('actor-list');
+      listEl.innerHTML = '';
+      const filtered = actors.filter(a => a.gov === sidebarGov);
+      filtered.forEach(a => {
+        const div = document.createElement('div');
+        div.className = `actor-item${a.active ? '' : ' inactive'}`;
+        div.innerHTML = `
+          <div class="actor-top">
+            <label>
+              <input type="checkbox" ${a.active ? 'checked' : ''} data-toggle="${a.id}" />
+              ${a.name}
+            </label>
+            <span class="coords-pill">(${a.x.toFixed(1)}, ${a.y.toFixed(1)})</span>
+          </div>
+          <div class="weight-row">
+            <span>Weight</span>
+            <input type="range" min="0.2" max="3" step="0.1" value="${a.w}" data-weight="${a.id}" />
+            <strong>${a.w.toFixed(1)}</strong>
+          </div>
+        `;
+        div.querySelector(`[data-toggle="${a.id}"]`).addEventListener('change', e => {
+          a.active = e.target.checked;
+          renderChart();
+          renderSidebar();
+        });
+        div.querySelector(`[data-weight="${a.id}"]`).addEventListener('input', e => {
+          a.w = parseFloat(e.target.value);
+          renderChart();
+          renderSidebar();
+        });
+        listEl.appendChild(div);
+      });
+    }
+
+    document.querySelectorAll('#view-tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#view-tabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentView = btn.dataset.view;
+        renderChart();
+      });
+    });
+
+    document.getElementById('tab-eisenkot').addEventListener('click', () => {
+      sidebarGov = 'eisenkot';
+      document.getElementById('tab-eisenkot').classList.add('active');
+      document.getElementById('tab-netanyahu').classList.remove('active');
+      renderSidebar();
+    });
+
+    document.getElementById('tab-netanyahu').addEventListener('click', () => {
+      sidebarGov = 'netanyahu';
+      document.getElementById('tab-netanyahu').classList.add('active');
+      document.getElementById('tab-eisenkot').classList.remove('active');
+      renderSidebar();
+    });
+
+    ['toggle-individual', 'toggle-resultant', 'toggle-shift'].forEach(id => {
+      document.getElementById(id).addEventListener('change', renderChart);
+    });
+
+    document.getElementById('btn-add').addEventListener('click', () => {
+      document.getElementById('add-form').classList.toggle('open');
+    });
+
+    document.getElementById('confirm-add').addEventListener('click', () => {
+      const name = document.getElementById('new-name').value.trim();
+      if (!name) return;
+      const x = Math.max(-10, Math.min(10, parseFloat(document.getElementById('new-x').value) || 0));
+      const y = Math.max(-10, Math.min(10, parseFloat(document.getElementById('new-y').value) || 0));
+      const w = Math.max(0.2, Math.min(3, parseFloat(document.getElementById('new-w').value) || 1));
+      actors.push({ id: 'c' + Date.now(), gov: sidebarGov, name, x, y, w, active: true });
+      document.getElementById('new-name').value = '';
+      document.getElementById('add-form').classList.remove('open');
+      renderChart();
+      renderSidebar();
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      actors = JSON.parse(JSON.stringify(defaultActors));
+      renderChart();
+      renderSidebar();
+    });
+
+    renderChart();
+    renderSidebar();
+  </script>
+</body>
+</html>
